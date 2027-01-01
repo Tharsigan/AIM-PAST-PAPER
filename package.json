@@ -10,6 +10,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test:admin": "node --experimental-strip-types --experimental-transform-types --disable-warning=ExperimentalWarning --test src/lib/admin/*.test.ts",
     "test:student": "node --experimental-strip-types --experimental-transform-types --disable-warning=ExperimentalWarning --test src/lib/student/*.test.ts",
+    "verify:stage5": "npm run typecheck && npm run lint && npm run format:check && npm run test:admin && npm run test:student && npm run build && npm audit --omit=dev",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

@@ -147,6 +147,9 @@ npm run test:admin
 npm run test:student
 ```
 
+For the complete Stage 5 external setup and verification checklist, see
+[STAGE5_SETUP.md](./STAGE5_SETUP.md).
+
 ## Project structure
 
 - `src/app/[locale]`: localized App Router pages and route states

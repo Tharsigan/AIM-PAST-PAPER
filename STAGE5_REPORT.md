@@ -54,6 +54,9 @@
   behavior.
 - Existing administrator tests cover workflow authorization, PDF validation,
   and question validation.
+- Added `npm run verify:stage5` to aggregate all locally executable checks.
+- Added [STAGE5_SETUP.md](./STAGE5_SETUP.md) with exact migration, Auth, RLS,
+  Storage, environment, and browser setup requirements.
 
 ## C. Testing Results
 
