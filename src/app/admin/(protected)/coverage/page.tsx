@@ -1,3 +1,4 @@
+import { localeLabels } from "@/lib/i18n/config";
 import { getCoverageMatrix } from "@/lib/admin/data";
 import { createSupabaseAuthServerClient } from "@/lib/supabase/auth-server";
 import { connection } from "next/server";
@@ -37,7 +38,7 @@ export default async function AdminCoveragePage() {
                 <td className="px-3 py-3 font-semibold capitalize">{cell.subjectSlug}</td>
                 <td className="px-3 py-3 tabular-nums">{cell.examYear}</td>
                 <td className="px-3 py-3">Paper {cell.paperNumber}</td>
-                <td className="px-3 py-3">{cell.locale === "en" ? "English" : "Tamil"}</td>
+                <td className="px-3 py-3">{localeLabels[cell.locale].english}</td>
                 <td className="px-3 py-3">{cell.paperExists ? cell.paperPublished ? "Published" : "Draft" : "Missing"}</td>
                 <td className="px-3 py-3 tabular-nums">{cell.publishedQuestions}/{cell.totalQuestions}</td>
                 <td className="px-3 py-3 tabular-nums">{cell.translatedQuestions}</td>

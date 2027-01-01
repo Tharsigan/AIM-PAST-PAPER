@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Flag,
   LoaderCircle,
 } from "lucide-react";
 import { z } from "zod";
@@ -91,6 +92,10 @@ export function ExamWorkspace({
     questionId: string;
     message: string;
   } | null>(null);
+  const [flaggedIds, setFlaggedIds] = useState<Record<string, boolean>>({});
+  const [reviewFilter, setReviewFilter] = useState<
+    "all" | "marked" | "unanswered"
+  >("all");
   const submitting = useRef(false);
   const saveQueue = useRef(new Map<string, Promise<boolean>>());
   const currentQuestion = questions[currentIndex];
@@ -293,6 +298,23 @@ export function ExamWorkspace({
   }
 
   const timerText = formatRemainingTime(remaining);
+  const answeredCount = questions.filter((q) => {
+    const a = answers[q.id];
+    return Boolean(a?.selectedOption || a?.writtenResponse?.trim());
+  }).length;
+  const markedCount = questions.filter((q) => flaggedIds[q.id]).length;
+  const percentage =
+    attempt.objective_available_marks && attempt.objective_available_marks > 0
+      ? Math.round(
+          ((attempt.objective_earned_marks ?? 0) /
+            attempt.objective_available_marks) *
+            100,
+        )
+      : 0;
+
+  function toggleFlag(questionId: string) {
+    setFlaggedIds((prev) => ({ ...prev, [questionId]: !prev[questionId] }));
+  }
 
   return (
     <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_17rem]">
@@ -313,19 +335,35 @@ export function ExamWorkspace({
                   : messages.student.structured}
             </p>
           </div>
-          {submitted ? (
-            <span className="text-success inline-flex items-center gap-2 text-sm font-semibold">
-              <CheckCircle2 aria-hidden="true" size={18} />
-              {messages.student.examSubmitted}
-            </span>
-          ) : (
-            <div
-              aria-live="off"
-              className="text-foreground font-mono text-lg font-bold tabular-nums"
-            >
-              {messages.student.timeRemaining}: {timerText}
-            </div>
-          )}
+          <div className="flex items-center gap-2">
+            {!submitted && currentQuestion ? (
+              <Button
+                aria-pressed={Boolean(flaggedIds[currentQuestion.id])}
+                onClick={() => toggleFlag(currentQuestion.id)}
+                size="sm"
+                type="button"
+                variant={flaggedIds[currentQuestion.id] ? "primary" : "outline"}
+              >
+                <Flag aria-hidden="true" size={14} />
+                {flaggedIds[currentQuestion.id]
+                  ? messages.student.markedForReview
+                  : messages.student.markForReview}
+              </Button>
+            ) : null}
+            {submitted ? (
+              <span className="text-success inline-flex items-center gap-2 text-sm font-semibold">
+                <CheckCircle2 aria-hidden="true" size={18} />
+                {messages.student.examSubmitted}
+              </span>
+            ) : (
+              <div
+                aria-live="off"
+                className="text-foreground font-mono text-lg font-bold tabular-nums"
+              >
+                {messages.student.timeRemaining}: {timerText}
+              </div>
+            )}
+          </div>
         </div>
 
         {currentQuestion ? (
@@ -546,54 +584,103 @@ export function ExamWorkspace({
         ) : null}
       </section>
 
-      <aside className="border-border bg-surface h-fit rounded-2xl border p-4 lg:sticky lg:top-24">
+      <aside className="border-border bg-surface h-fit space-y-4 rounded-2xl border p-4 lg:sticky lg:top-24">
         {submitted ? (
-          <>
+          <div className="border-border space-y-2 border-b pb-4">
             <h2 className="text-foreground font-semibold">
               {messages.student.objectiveScore}
             </h2>
-            <p className="text-foreground mt-3 text-2xl font-bold tabular-nums">
-              {attempt.objective_earned_marks ?? 0} /{" "}
-              {attempt.objective_available_marks ?? 0}
+            <div className="flex items-baseline justify-between">
+              <p className="text-foreground text-2xl font-bold tabular-nums">
+                {attempt.objective_earned_marks ?? 0} /{" "}
+                {attempt.objective_available_marks ?? 0}
+              </p>
+              <span className="text-accent text-lg font-bold tabular-nums">
+                {percentage}%
+              </span>
+            </div>
+            <p className="text-muted text-xs">
+              {answeredCount} / {questions.length} answered ·{" "}
+              {questions.length - answeredCount} {messages.student.unanswered}
             </p>
             {attempt.manual_question_count ? (
-              <p className="text-muted mt-3 text-sm leading-6">
+              <p className="text-muted text-xs leading-5">
                 {messages.student.manualReview}
               </p>
             ) : null}
-          </>
-        ) : (
-          <>
+            <div className="flex flex-wrap gap-1 pt-2">
+              <button
+                className={`rounded-lg px-2 py-1 text-xs font-medium ${reviewFilter === "all" ? "bg-accent text-accent-foreground" : "bg-surface-raised text-muted"}`}
+                onClick={() => setReviewFilter("all")}
+                type="button"
+              >
+                {messages.student.reviewAll}
+              </button>
+              <button
+                className={`rounded-lg px-2 py-1 text-xs font-medium ${reviewFilter === "marked" ? "bg-accent text-accent-foreground" : "bg-surface-raised text-muted"}`}
+                onClick={() => setReviewFilter("marked")}
+                type="button"
+              >
+                {messages.student.reviewMarked.replace(
+                  "{count}",
+                  String(markedCount),
+                )}
+              </button>
+            </div>
+          </div>
+        ) : null}
+        <div>
+          <div className="flex items-center justify-between">
             <h2 className="text-foreground font-semibold">
               {messages.question.questionNavigation}
             </h2>
-            <ol className="mt-3 grid grid-cols-5 gap-2">
-              {questions.map((question, index) => (
-                <li key={question.id}>
-                  <button
-                    aria-current={index === currentIndex ? "step" : undefined}
-                    aria-label={messages.paper.questionLabel.replace(
-                      "{number}",
-                      question.questionNumber,
-                    )}
-                    className={`border-border min-h-10 w-full rounded-lg border text-sm font-semibold ${
-                      index === currentIndex
-                        ? "bg-accent text-accent-foreground"
-                        : answers[question.id]?.selectedOption ||
-                            answers[question.id]?.writtenResponse?.trim()
-                          ? "bg-accent-soft text-foreground"
-                          : "bg-background text-muted"
-                    }`}
-                    onClick={() => setCurrentIndex(index)}
-                    type="button"
-                  >
-                    {question.questionNumber}
-                  </button>
-                </li>
-              ))}
-            </ol>
-          </>
-        )}
+            <span className="text-muted text-xs tabular-nums">
+              {answeredCount}/{questions.length}
+            </span>
+          </div>
+          <ol className="mt-3 grid grid-cols-5 gap-2">
+            {questions
+              .map((question, index) => ({ question, index }))
+              .filter(({ question }) => {
+                if (!submitted || reviewFilter === "all") return true;
+                if (reviewFilter === "marked")
+                  return Boolean(flaggedIds[question.id]);
+                const a = answers[question.id];
+                return !(a?.selectedOption || a?.writtenResponse?.trim());
+              })
+              .map(({ question, index }) => {
+                const isAnswered = Boolean(
+                  answers[question.id]?.selectedOption ||
+                  answers[question.id]?.writtenResponse?.trim(),
+                );
+                const isFlagged = Boolean(flaggedIds[question.id]);
+                return (
+                  <li key={question.id}>
+                    <button
+                      aria-current={index === currentIndex ? "step" : undefined}
+                      aria-label={messages.paper.questionLabel.replace(
+                        "{number}",
+                        question.questionNumber,
+                      )}
+                      className={`min-h-10 w-full rounded-lg border text-sm font-semibold transition-colors ${
+                        index === currentIndex
+                          ? "border-accent bg-accent text-accent-foreground"
+                          : isFlagged
+                            ? "text-foreground border-amber-500 bg-amber-500/15"
+                            : isAnswered
+                              ? "border-border bg-accent-soft text-foreground"
+                              : "border-border bg-background text-muted"
+                      }`}
+                      onClick={() => setCurrentIndex(index)}
+                      type="button"
+                    >
+                      {question.questionNumber}
+                    </button>
+                  </li>
+                );
+              })}
+          </ol>
+        </div>
       </aside>
     </div>
   );

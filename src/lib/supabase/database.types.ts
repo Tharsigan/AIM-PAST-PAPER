@@ -257,9 +257,100 @@ export type Database = {
           question_id: string;
           selected_option: number | null;
           written_response: string | null;
+          flagged_for_review: boolean;
           saved_at: string;
         },
         "exam_attempt_id" | "question_id"
+      >;
+      paper_import_jobs: Table<
+        {
+          id: string;
+          paper_id: string | null;
+          source_id: string | null;
+          locale_code: "en" | "ta";
+          subject_slug: string;
+          exam_year: number;
+          paper_number: number;
+          extraction_method: "pdf_text" | "ocr" | "hybrid";
+          status: "queued" | "extracted" | "in_review" | "completed" | "failed";
+          source_filename: string;
+          source_reference: string;
+          raw_text: string | null;
+          extracted_count: number;
+          verified_count: number;
+          error_message: string | null;
+          created_by: string | null;
+          created_at: string;
+          updated_at: string;
+        },
+        | "locale_code"
+        | "subject_slug"
+        | "exam_year"
+        | "paper_number"
+        | "source_filename"
+        | "source_reference"
+      >;
+      imported_question_candidates: Table<
+        {
+          id: string;
+          job_id: string;
+          question_number: string;
+          display_order: number;
+          kind: "mcq" | "structured" | "essay";
+          marks: number | null;
+          topic_hint: string | null;
+          stem_text: string;
+          options_json: Json;
+          math_expressions: Json;
+          has_diagram_hint: boolean;
+          has_table_hint: boolean;
+          correct_option_number: number | null;
+          explanation_text: string | null;
+          confidence_score: number;
+          review_status:
+            | "imported"
+            | "pending_review"
+            | "approved"
+            | "rejected"
+            | "published";
+          published_question_id: string | null;
+          reviewer_notes: string | null;
+          created_at: string;
+          updated_at: string;
+        },
+        "job_id" | "question_number" | "display_order" | "kind" | "stem_text"
+      >;
+      simulations: Table<
+        {
+          id: string;
+          slug: string;
+          subject_slug: string;
+          unit_slug: string | null;
+          title_en: string;
+          title_ta: string;
+          title_si: string;
+          description_en: string;
+          description_ta: string;
+          description_si: string;
+          is_published: boolean;
+          sort_order: number;
+          created_at: string;
+        },
+        | "slug"
+        | "subject_slug"
+        | "title_en"
+        | "title_ta"
+        | "title_si"
+        | "description_en"
+        | "description_ta"
+        | "description_si"
+      >;
+      question_simulations: Table<
+        {
+          question_id: string;
+          simulation_id: string;
+        },
+        "question_id" | "simulation_id"
       >;
       student_question_bookmarks: Table<
         {

@@ -1,13 +1,14 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { isLocale } from "@/lib/i18n/config";
 import type { Database } from "@/lib/supabase/database.types";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 
 export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
-  const locale = pathname.split("/")[1];
+  const locale = pathname.split("/")[1] ?? "";
   const isProtectedStudentRoute =
-    (locale === "en" || locale === "ta") &&
+    isLocale(locale) &&
     (pathname.startsWith(`/${locale}/dashboard`) ||
       pathname.startsWith(`/${locale}/exam/`));
   const config = getSupabaseEnv();

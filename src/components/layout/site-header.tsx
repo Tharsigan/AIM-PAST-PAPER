@@ -77,6 +77,18 @@ export function SiteHeader({ locale, messages }: SiteHeaderProps) {
           </Link>
           <Link
             className="text-muted hover:bg-surface-raised hover:text-foreground focus-visible:outline-accent inline-flex min-h-9 shrink-0 items-center rounded-lg px-3 text-sm font-medium transition-colors focus-visible:outline-2"
+            href={`/${locale}/simulations`}
+          >
+            {messages.header.simulations}
+          </Link>
+          <Link
+            className="text-muted hover:bg-surface-raised hover:text-foreground focus-visible:outline-accent inline-flex min-h-9 shrink-0 items-center rounded-lg px-3 text-sm font-medium transition-colors focus-visible:outline-2"
+            href={`/${locale}/coverage`}
+          >
+            {messages.header.coverage}
+          </Link>
+          <Link
+            className="text-muted hover:bg-surface-raised hover:text-foreground focus-visible:outline-accent inline-flex min-h-9 shrink-0 items-center rounded-lg px-3 text-sm font-medium transition-colors focus-visible:outline-2"
             href={`/${locale}/dashboard`}
           >
             {messages.student.dashboard}

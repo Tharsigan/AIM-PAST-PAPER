@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { getSubjects, subjectSlugs } from "@/lib/catalog/subjects";
-import { isLocale } from "@/lib/i18n/config";
+import { isLocale, locales } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/messages";
 import {
   getSearchUnits,
@@ -42,8 +42,7 @@ export default async function QuestionSearchPage({
     Number.isInteger(yearValue) && yearValue >= 2016 && yearValue <= 2026
       ? yearValue
       : undefined;
-  const contentLocale =
-    validEnum(first(raw.language), ["en", "ta"] as const) ?? localeParam;
+  const contentLocale = validEnum(first(raw.language), locales) ?? localeParam;
   const kind = validEnum(first(raw.kind), [
     "mcq",
     "structured",

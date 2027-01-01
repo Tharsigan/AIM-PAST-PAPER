@@ -1,14 +1,16 @@
 const en = {
   metadata: {
-    title: "AIM · Achievers in Mathematics",
+    title: "AIM · GCE A/L Past Paper Platform",
     description:
-      "Bilingual Sri Lankan G.C.E. Advanced Level Mathematics and Physics practice.",
+      "Bilingual Sri Lankan G.C.E. Advanced Level Physics, Chemistry, and Combined Mathematics past-paper practice.",
   },
   header: {
     home: "Home",
     subjects: "Subjects",
     pastPapers: "Past papers",
     syllabus: "Syllabus",
+    simulations: "Simulations",
+    coverage: "Coverage",
     changeLanguage: "Change language",
     english: "English",
     tamil: "Tamil",
@@ -251,6 +253,45 @@ const en = {
       "This paper is not available for examination in the selected language.",
     answerLocked: "Answers are available after you submit the examination.",
     signInRequired: "Sign in to save your practice progress and view answers.",
+    markForReview: "Mark for review",
+    markedForReview: "Marked for review",
+    reviewAll: "All questions",
+    reviewMissed: "Missed ({count})",
+    reviewMarked: "Marked ({count})",
+    topicBreakdown: "Performance by topic",
+    percentage: "Score percentage",
+    timeTaken: "Time taken",
+    unanswered: "Unanswered",
+    selfAssessPrompt:
+      "Compare your written working with the official marking scheme and mark your confidence:",
+    selfAssessGotIt: "Matched marking scheme",
+    selfAssessNeedsReview: "Needs more review",
+  },
+  simulations: {
+    title: "Interactive simulations",
+    description:
+      "Explore Physics, Chemistry, and Combined Mathematics concepts visually and connect them to A/L past-paper questions.",
+    launch: "Explore simulation",
+    reset: "Reset",
+    play: "Play",
+    pause: "Pause",
+    linkedQuestions: "Related past-paper questions",
+    allSubjects: "All subjects",
+  },
+  coverage: {
+    title: "Past-paper coverage matrix",
+    description:
+      "Live status of verified historical GCE A/L examination papers available in the database.",
+    subject: "Subject",
+    medium: "Medium",
+    year: "Year",
+    paper: "Paper",
+    questions: "Questions",
+    answersVerified: "Answers verified",
+    status: "Status",
+    yes: "Yes",
+    no: "No",
+    emptyNote: "No historical papers have been published in the database yet.",
   },
 } as const;
 

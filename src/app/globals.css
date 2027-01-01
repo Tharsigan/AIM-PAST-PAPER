@@ -35,7 +35,9 @@
   --color-error: var(--error);
   --shadow-card: var(--card-shadow);
   --shadow-card-hover: var(--card-shadow-hover);
-  --font-sans: ui-sans-serif, system-ui, "Noto Sans Tamil", "Latha", sans-serif;
+  --font-sans:
+    ui-sans-serif, system-ui, "Noto Sans Tamil", "Latha", "Noto Sans Sinhala",
+    "Iskoola Pota", sans-serif;
 }
 
 .dark {

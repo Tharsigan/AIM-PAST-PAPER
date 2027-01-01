@@ -9,8 +9,10 @@
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "test:admin": "node --experimental-strip-types --experimental-transform-types --disable-warning=ExperimentalWarning --test src/lib/admin/*.test.ts",
-    "test:student": "node --experimental-strip-types --experimental-transform-types --disable-warning=ExperimentalWarning --test src/lib/student/*.test.ts",
-    "verify:stage5": "npm run typecheck && npm run lint && npm run format:check && npm run test:admin && npm run test:student && npm run build && npm audit --omit=dev",
+    "test:student": "node --experimental-strip-types --experimental-transform-types --disable-warning=ExperimentalWarning --test src/lib/student/*.test.ts src/lib/question-bank/*.test.ts",
+    "test:ingestion": "node --experimental-strip-types --experimental-transform-types --disable-warning=ExperimentalWarning --test src/lib/ingestion/*.test.ts",
+    "test:simulations": "node --experimental-strip-types --experimental-transform-types --disable-warning=ExperimentalWarning --test src/lib/simulations/*.test.ts",
+    "verify:stage5": "npm run typecheck && npm run lint && npm run format:check && npm run test:admin && npm run test:student && npm run test:ingestion && npm run test:simulations && npm run build && npm audit --omit=dev",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

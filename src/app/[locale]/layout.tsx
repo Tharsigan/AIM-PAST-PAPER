@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { ThemeProvider } from "@/components/providers/theme-provider";
+import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { isLocale, locales } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/messages";
 import "katex/dist/katex.min.css";
@@ -36,6 +37,7 @@ export default async function LocaleLayout({
   if (!isLocale(locale)) {
     notFound();
   }
+  const messages = getMessages(locale);
 
   return (
     <html lang={locale} suppressHydrationWarning>
@@ -46,8 +48,9 @@ export default async function LocaleLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <div className="aim-student-theme flex min-h-screen flex-col">
+          <div className="aim-student-theme flex min-h-screen flex-col pb-16 sm:pb-0">
             {children}
+            <MobileBottomNav locale={locale} messages={messages} />
           </div>
         </ThemeProvider>
       </body>

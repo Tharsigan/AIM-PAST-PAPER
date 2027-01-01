@@ -2,7 +2,9 @@
 
 import Image from "next/image";
 import katex from "katex";
+import { Fragment } from "react";
 import type { ContentBlock } from "@/lib/question-bank/content";
+import { parseInlineMath } from "@/lib/question-bank/inline-math";
 
 export function RichContent({ blocks }: { blocks: ContentBlock[] }) {
   return (
@@ -12,7 +14,7 @@ export function RichContent({ blocks }: { blocks: ContentBlock[] }) {
           case "paragraph":
             return (
               <p className="whitespace-pre-wrap" key={index}>
-                {block.text}
+                <InlineRichText text={block.text} />
               </p>
             );
           case "math":
@@ -52,7 +54,9 @@ export function RichContent({ blocks }: { blocks: ContentBlock[] }) {
                 key={index}
               >
                 {block.items.map((item, itemIndex) => (
-                  <li key={`${index}-${itemIndex}`}>{item}</li>
+                  <li key={`${index}-${itemIndex}`}>
+                    <InlineRichText text={item} />
+                  </li>
                 ))}
               </List>
             );
@@ -73,7 +77,7 @@ export function RichContent({ blocks }: { blocks: ContentBlock[] }) {
                           key={headerIndex}
                           scope="col"
                         >
-                          {header}
+                          <InlineRichText text={header} />
                         </th>
                       ))}
                     </tr>
@@ -86,7 +90,7 @@ export function RichContent({ blocks }: { blocks: ContentBlock[] }) {
                             className="border-border border-b px-4 py-3 last:border-b-0"
                             key={cellIndex}
                           >
-                            {cell}
+                            <InlineRichText text={cell} />
                           </td>
                         ))}
                       </tr>
@@ -98,6 +102,25 @@ export function RichContent({ blocks }: { blocks: ContentBlock[] }) {
         }
       })}
     </div>
+  );
+}
+
+function InlineRichText({ text }: { text: string }) {
+  const segments = parseInlineMath(text);
+  return (
+    <>
+      {segments.map((segment, index) =>
+        segment.type === "text" ? (
+          <Fragment key={index}>{segment.value}</Fragment>
+        ) : (
+          <MathBlock
+            display={segment.display}
+            key={index}
+            latex={segment.value}
+          />
+        ),
+      )}
+    </>
   );
 }
 

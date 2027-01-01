@@ -34,6 +34,12 @@ const navigation: Array<{
     permission: "content:read",
   },
   {
+    href: "/admin/import",
+    label: "PDF Import",
+    icon: FileStack,
+    permission: "source:read",
+  },
+  {
     href: "/admin/questions",
     label: "Questions",
     icon: ClipboardList,
