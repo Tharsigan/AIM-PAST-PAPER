@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { getCurrentAdmin, requireAdminPermission } from "./auth";
 import type { AdminPermission } from "./authorization";
+import { hasSameOrigin } from "@/lib/supabase/request-origin";
+
+export { hasSameOrigin };
 
 export async function authorizeAdminApi(
   permission: AdminPermission,
@@ -29,17 +32,4 @@ export async function authorizeAdminApi(
   }
 
   return { admin };
-}
-
-export function hasSameOrigin(request: Request) {
-  const origin = request.headers.get("origin");
-  if (!origin) {
-    return false;
-  }
-
-  try {
-    return new URL(origin).origin === new URL(request.url).origin;
-  } catch {
-    return false;
-  }
 }

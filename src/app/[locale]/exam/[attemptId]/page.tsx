@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import { connection } from "next/server";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { ExamWorkspace } from "@/components/student/exam-workspace";
@@ -13,6 +14,7 @@ export default async function StudentExamPage({
 }: {
   params: Promise<{ locale: string; attemptId: string }>;
 }) {
+  await connection();
   const { locale: localeParam, attemptId } = await params;
   if (!isLocale(localeParam)) notFound();
   const student = await requireStudent(localeParam);

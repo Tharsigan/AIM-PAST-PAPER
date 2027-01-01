@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createSupabaseAuthServerClient } from "@/lib/supabase/auth-server";
+import { hasSameOrigin } from "@/lib/supabase/request-origin";
 
 type RouteParams = Promise<{ questionId: string }>;
 
@@ -12,9 +13,15 @@ async function getStudentClient() {
 }
 
 export async function PUT(
-  _request: Request,
+  request: Request,
   { params }: { params: RouteParams },
 ) {
+  if (!hasSameOrigin(request)) {
+    return NextResponse.json(
+      { error: "Invalid request origin." },
+      { status: 403 },
+    );
+  }
   const { questionId } = await params;
   if (!z.uuid().safeParse(questionId).success) {
     return NextResponse.json(
@@ -58,9 +65,15 @@ export async function PUT(
 }
 
 export async function DELETE(
-  _request: Request,
+  request: Request,
   { params }: { params: RouteParams },
 ) {
+  if (!hasSameOrigin(request)) {
+    return NextResponse.json(
+      { error: "Invalid request origin." },
+      { status: 403 },
+    );
+  }
   const { questionId } = await params;
   if (!z.uuid().safeParse(questionId).success) {
     return NextResponse.json(

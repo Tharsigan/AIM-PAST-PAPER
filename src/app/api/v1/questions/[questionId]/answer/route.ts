@@ -7,6 +7,7 @@ import {
 } from "@/lib/question-bank/content";
 import { createSupabaseAuthServerClient } from "@/lib/supabase/auth-server";
 import { getSupabaseEnv } from "@/lib/supabase/env";
+import { hasSameOrigin } from "@/lib/supabase/request-origin";
 
 const requestSchema = z
   .object({
@@ -23,6 +24,12 @@ export async function POST(
   request: Request,
   { params }: { params: RouteParams },
 ) {
+  if (!hasSameOrigin(request)) {
+    return NextResponse.json(
+      { error: "Invalid request origin." },
+      { status: 403 },
+    );
+  }
   const { questionId } = await params;
   if (!z.uuid().safeParse(questionId).success) {
     return NextResponse.json(

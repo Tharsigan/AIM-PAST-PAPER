@@ -1,8 +1,15 @@
 import { NextResponse } from "next/server";
 import { createSupabaseAuthServerClient } from "@/lib/supabase/auth-server";
 import { studentProfileInputSchema } from "@/lib/student/validation";
+import { hasSameOrigin } from "@/lib/supabase/request-origin";
 
 export async function PATCH(request: Request) {
+  if (!hasSameOrigin(request)) {
+    return NextResponse.json(
+      { error: "Invalid request origin." },
+      { status: 403 },
+    );
+  }
   let body: unknown;
   try {
     body = await request.json();

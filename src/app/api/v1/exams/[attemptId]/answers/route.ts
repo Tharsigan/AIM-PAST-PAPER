@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createSupabaseAuthServerClient } from "@/lib/supabase/auth-server";
 import { studentExamAnswerSchema } from "@/lib/student/validation";
+import { hasSameOrigin } from "@/lib/supabase/request-origin";
 
 type RouteParams = Promise<{ attemptId: string }>;
 
@@ -9,6 +10,12 @@ export async function PUT(
   request: Request,
   { params }: { params: RouteParams },
 ) {
+  if (!hasSameOrigin(request)) {
+    return NextResponse.json(
+      { error: "Invalid request origin." },
+      { status: 403 },
+    );
+  }
   const { attemptId } = await params;
   if (!z.uuid().safeParse(attemptId).success) {
     return NextResponse.json(

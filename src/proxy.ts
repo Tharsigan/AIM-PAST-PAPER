@@ -4,8 +4,19 @@ import type { Database } from "@/lib/supabase/database.types";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 
 export async function proxy(request: NextRequest) {
+  const pathname = request.nextUrl.pathname;
+  const locale = pathname.split("/")[1];
+  const isProtectedStudentRoute =
+    (locale === "en" || locale === "ta") &&
+    (pathname.startsWith(`/${locale}/dashboard`) ||
+      pathname.startsWith(`/${locale}/exam/`));
   const config = getSupabaseEnv();
   if (!config) {
+    if (isProtectedStudentRoute) {
+      return NextResponse.redirect(
+        new URL(`/${locale}/login`, request.nextUrl.origin),
+      );
+    }
     return NextResponse.next({ request });
   }
 
@@ -31,14 +42,24 @@ export async function proxy(request: NextRequest) {
     },
   );
 
-  const { error } = await supabase.auth.getUser();
+  const { data, error } = await supabase.auth.getUser();
   if (error && error.name !== "AuthSessionMissingError") {
     console.error("Supabase admin session refresh failed.", error);
+  }
+  if (isProtectedStudentRoute && (!data.user || error)) {
+    return NextResponse.redirect(
+      new URL(`/${locale}/login`, request.nextUrl.origin),
+    );
   }
 
   return response;
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/api/admin/:path*"],
+  matcher: [
+    "/admin/:path*",
+    "/api/admin/:path*",
+    "/:locale/dashboard/:path*",
+    "/:locale/exam/:path*",
+  ],
 };
